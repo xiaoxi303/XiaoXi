@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Project model for works portfolio, restricted to five creative categories
+model Project {
+  id          String        @id @default(uuid())
+  title       String
+  description String        // 复盘文案
+  type        String        // 限制为：AI作品、MG动画、TVC、信息流、游戏内容
+  coverUrl    String        // 封面图/预览流
+  createdAt   DateTime      @default(now())
+  videos      VideoSource[] // One-to-many relationship supporting multiple preview videos
+}
+
+// 2. VideoSource model for multiple video streams within a Project
+model VideoSource {
+  id        String  @id @default(uuid())
+  label     String  // E.g., "创意视频 (1) x264"
+  url       String  // E.g., direct MP4 URL
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// 3. SkillTag model for software tools and tech skills tags
+model SkillTag {
+  id       String @id @default(uuid())
+  name     String // E.g., "After Effects"
+  category String @default("software") // E.g., "software" or "skill"
+  order    Int    @default(0) // Sorting weight for frontend display
+}
+
+// 4. GlobalSettings model for global configuration singleton
+model GlobalSettings {
+  id        String @id @default("singleton")
+  email     String // E.g., "aero@example.com"
+  wechat    String // WeChat ID or WeChat QR Code Url
+  resumeUrl String // Resume PDF URL (e.g. hosted on object storage or locally)
+}

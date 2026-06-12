@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+/* 
+  Tailwind v4 Theme Configuration
+  These variables automatically generate Tailwind utility classes (e.g., bg-glass-bg, shadow-glass-inner-glow, etc.)
+*/
+@theme {
+  --color-glass-bg-light: rgba(255, 255, 255, 0.42);
+  --color-glass-bg-dark: rgba(10, 10, 16, 0.62);
+  --color-glass-border-light: rgba(255, 255, 255, 0.45);
+  --color-glass-border-dark: rgba(255, 255, 255, 0.08);
+
+  /* Specular Highlights and Glass Shadow Layers */
+  --shadow-glass-outer-light: 0 8px 32px 0 rgba(31, 38, 135, 0.06);
+  --shadow-glass-outer-dark: 0 16px 48px -12px rgba(0, 0, 0, 0.6);
+
+  /* Premium Liquid Glass Shadows (Double-Layer Specular Highlights) */
+  --shadow-liquid-glass-light: 
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.6), 
+    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.03), 
+    0 8px 32px 0 rgba(31, 38, 135, 0.06);
+  --shadow-liquid-glass-dark: 
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.15), 
+    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.4), 
+    0 16px 48px -12px rgba(0, 0, 0, 0.6);
+
+  /* Animation definitions for floating elements & liquid mesh background */
+  --animate-float-slow: float-slow 22s ease-in-out infinite;
+  --animate-float-medium: float-medium 16s ease-in-out infinite;
+  --animate-float-fast: float-fast 10s ease-in-out infinite;
+  --animate-liquid-mesh: liquid-mesh 30s ease infinite alternate;
+
+  @keyframes float-slow {
+    0%, 100% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
+    33% { transform: translate(70px, -90px) scale(1.15) rotate(10deg); }
+    66% { transform: translate(-50px, 50px) scale(0.9) rotate(-10deg); }
+  }
+  @keyframes float-medium {
+    0%, 100% { transform: translate(0px, 0px) scale(1.1) rotate(0deg); }
+    50% { transform: translate(-90px, 70px) scale(0.92) rotate(-15deg); }
+  }
+  @keyframes float-fast {
+    0%, 100% { transform: translate(0px, 0px) scale(0.9) rotate(0deg); }
+    50% { transform: translate(40px, -40px) scale(1.08) rotate(12deg); }
+  }
+  @keyframes liquid-mesh {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+}
+
+:root {
+  --background: #fbfbfd;
+  --foreground: #1d1d1f;
+  --accent-pink: #ff2d55;
+  --accent-blue: #007aff;
+  --accent-purple: #af52de;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #030303;
+    --foreground: #f5f5f7;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+/* 
+  Liquid Glass Design System Utility Classes
+  These encapsulate complex multi-shadow borders, backdrops, and specular reflections.
+*/
+
+/* 1. Standard Frosted Glass Panel */
+@utility glass-panel {
+  background: var(--color-glass-bg-light);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--color-glass-border-light);
+  box-shadow: var(--shadow-liquid-glass-light);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility glass-panel-dark {
+  background: var(--color-glass-bg-dark);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid var(--color-glass-border-dark);
+  box-shadow: var(--shadow-liquid-glass-dark);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 2. Glass Capsule (Pill Buttons, Badges, Navigation Items) */
+@utility glass-capsule {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 
+    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.04),
+    0 10px 25px -8px rgba(0, 0, 0, 0.06);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility glass-capsule-dark {
+  background: rgba(18, 18, 26, 0.58);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.4),
+    0 12px 30px -10px rgba(0, 0, 0, 0.5);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 3. Liquid Glass Card Glow & Reflection Hover Effect */
+@utility glass-hover-glow {
+  &:hover {
+    box-shadow: 
+      inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.75),
+      inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.02),
+      0 20px 40px -15px rgba(0, 122, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.7);
+    transform: translateY(-2px);
+  }
+}
+
+@utility glass-hover-glow-dark {
+  &:hover {
+    box-shadow: 
+      inset 0 2px 2px 0 rgba(255, 255, 255, 0.25),
+      inset 0 -2px 2.5px 0 rgba(0, 0, 0, 0.35),
+      0 24px 48px -15px rgba(175, 82, 222, 0.25);
+    border-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+  }
+}
+
+/* 4. Global SVG filter activator to achieve gooey fusion */
+@utility filter-liquid {
+  filter: url('#liquid-goo');
+}
+
+/* 5. Moving fluid mesh backgrounds */
+@utility mesh-gradient {
+  background-image: 
+    radial-gradient(at 10% 20%, rgba(0, 122, 255, 0.22) 0px, transparent 55%),
+    radial-gradient(at 90% 10%, rgba(255, 45, 85, 0.18) 0px, transparent 50%),
+    radial-gradient(at 50% 80%, rgba(175, 82, 222, 0.2) 0px, transparent 55%);
+  background-size: 200% 200%;
+  animation: var(--animate-liquid-mesh);
+}
+
+@utility mesh-gradient-dark {
+  background-image: 
+    radial-gradient(at 10% 20%, rgba(0, 122, 255, 0.15) 0px, transparent 55%),
+    radial-gradient(at 90% 10%, rgba(255, 45, 85, 0.12) 0px, transparent 50%),
+    radial-gradient(at 50% 80%, rgba(175, 82, 222, 0.14) 0px, transparent 55%);
+  background-size: 200% 200%;
+  animation: var(--animate-liquid-mesh);
+}
+
+/* 6. Liquid Glass Text Effect (creates debossed/embossed glass reflection on typography) */
+@utility glass-text-embossed {
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.35));
+  text-shadow: 
+    0px 0.5px 1px rgba(255, 255, 255, 0.9),
+    0px -0.5px 0.5px rgba(0, 0, 0, 0.15);
+}
+
+@utility glass-text-embossed-dark {
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.15));
+  text-shadow: 
+    0px 0.5px 1.5px rgba(255, 255, 255, 0.25),
+    0px -0.5px 1px rgba(0, 0, 0, 0.6);
+}

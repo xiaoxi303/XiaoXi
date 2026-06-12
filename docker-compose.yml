@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # 1. Database Service (PostgreSQL) - locked down to Docker network only
+  db:
+    image: postgres:16-alpine
+    container_name: xiaoxi-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-xiaoxi_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-X1aoX1_Secure_Pass_2026!}
+      POSTGRES_DB: ${DB_NAME:-xiaoxi_portfolio}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Exposing port 5432 to internal Docker networks only (no "ports" mapping to the public internet)
+    expose:
+      - "5432"
+    networks:
+      - xiaoxi-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Next.js Web Application
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xiaoxi-web
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env.production
+    environment:
+      # Automatically computes connection URL inside the Docker network using DB credentials
+      DATABASE_URL: postgresql://${DB_USER:-xiaoxi_admin}:${DB_PASSWORD:-X1aoX1_Secure_Pass_2026!}@db:5432/${DB_NAME:-xiaoxi_portfolio}?schema=public
+    networks:
+      - xiaoxi-network
+
+  # 3. Nginx Reverse Proxy (SSL & Routing)
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: xiaoxi-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      # Mount Let's Encrypt configuration directory directly from the host system
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      # Mount Webroot for Certbot ACME challenge verification directly from host
+      - /var/www/certbot:/var/www/certbot:ro
+    depends_on:
+      - web
+    networks:
+      - xiaoxi-network
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  xiaoxi-network:
+    name: xiaoxi-network
+    driver: bridge
